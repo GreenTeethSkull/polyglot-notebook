@@ -1,0 +1,130 @@
+{
+  "manifestVersion": 2,
+  "id": "polyglot-notebook",
+  "name": "Polyglot Notebook",
+  "version": "0.1.0",
+  "description": "Multi-kernel Jupyter notebook editor for Orca supporting Bun (JS/TS), Node.js kernels, Rust (evcxr), and R (IRkernel) with dynamic syntax highlighting synced to your active Orca theme.",
+  "author": {
+    "name": "Angel Rios",
+    "url": "https://github.com/GreenTeethSkull"
+  },
+  "repository": "https://github.com/GreenTeethSkull/polyglot-notebook",
+  "homepage": "https://github.com/GreenTeethSkull/polyglot-notebook",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/screenshot-bun.png",
+    "alt": "Polyglot Notebook running TypeScript on Bun inside Orca with Dracula syntax highlighting and a rich HTML table output"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-bun.png",
+      "alt": "TypeScript notebook running on the persistent Bun engine with Markdown checklists and rich HTML table output",
+      "caption": "Persistent Bun (JS/TS) notebook with rich display.table() output and live Orca theme syntax highlighting",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshot-rust.png",
+      "alt": "Rust notebook running evcxr_jupyter inside Orca over pure-TypeScript ZMTP 3.0",
+      "caption": "Rust (evcxr_jupyter) kernel execution over pure-TypeScript ZMTP 3.0 with zero Python or C++ addons",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.257"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "polyglot-notebook",
+        "title": "Polyglot Notebook",
+        "extensions": [
+          ".ipynb",
+          ".bun.ipynb"
+        ],
+        "entry": "editor/index.html",
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "isolated"
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "bun-notebook",
+        "title": "Bun Notebook (JS/TS)",
+        "extension": ".bun.ipynb",
+        "template": "templates/bun-empty.ipynb"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "kernel-status",
+        "text": "Notebook: idle",
+        "icon": "zap",
+        "tone": "neutral",
+        "tooltip": "Polyglot Notebook kernel status (click for session summary)",
+        "command": "polyglot-notebook.status"
+      }
+    ],
+    "commands": [
+      {
+        "id": "polyglot-notebook.status",
+        "title": "Polyglot Notebook: Show Kernel Status",
+        "when": "global"
+      },
+      {
+        "id": "polyglot-notebook.restartAll",
+        "title": "Polyglot Notebook: Restart All Kernels",
+        "when": "global"
+      }
+    ],
+    "settings": [
+      {
+        "key": "bunPath",
+        "title": "Bun executable path",
+        "description": "Optional path to the Bun binary. Leave blank to auto-detect from PATH, ~/.bun/bin, /opt/homebrew/bin, and /usr/local/bin.",
+        "type": "string",
+        "default": "",
+        "placeholder": "/opt/homebrew/bin/bun"
+      },
+      {
+        "key": "executionTimeoutMs",
+        "title": "Cell execution timeout (ms)",
+        "description": "Maximum time a single cell can run before timing out (in milliseconds).",
+        "type": "integer",
+        "default": 60000,
+        "minimum": 1000,
+        "maximum": 600000
+      },
+      {
+        "key": "defaultCwdMode",
+        "title": "Default working directory",
+        "description": "Where new kernel sessions start when no manual working directory is set on the notebook.",
+        "type": "string",
+        "default": "workspace",
+        "enum": [
+          "workspace",
+          "home"
+        ],
+        "enumLabels": [
+          "Active Orca workspace root",
+          "User home directory"
+        ]
+      }
+    ]
+  }
+}

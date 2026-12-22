@@ -1,0 +1,9 @@
+{
+  "extends": "./.orca/types/tsconfig.json",
+  "include": [
+    "shared",
+    "runners",
+    "src",
+    "editor"
+  ]
+}

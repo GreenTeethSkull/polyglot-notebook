@@ -372,8 +372,10 @@ export function selectRecommendedRuntime(
     return runtimes[0]?.id ?? 'bun'
   }
 
-  const normKernel = (preferredKernelName ?? '').trim().toLowerCase()
-  const normLang = (preferredLanguage ?? '').trim().toLowerCase()
+  const normKernel =
+    typeof preferredKernelName === 'string' ? preferredKernelName.trim().toLowerCase() : ''
+  const normLang =
+    typeof preferredLanguage === 'string' ? preferredLanguage.trim().toLowerCase() : ''
 
   // 1. Exact kernel name match (e.g. 'bun', 'rust', 'ir', 'tslab', 'jslab')
   if (normKernel) {

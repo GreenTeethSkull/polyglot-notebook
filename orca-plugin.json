@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "polyglot-notebook",
   "name": "Polyglot Notebook",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Multi-kernel Jupyter notebook editor for Orca supporting Bun (JS/TS), Node.js kernels, Rust (evcxr), and R (IRkernel) with dynamic syntax highlighting synced to your active Orca theme.",
   "author": {
     "name": "Angel Rios",

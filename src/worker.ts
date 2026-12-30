@@ -109,7 +109,7 @@ async function resolveWorkspaces(
         id: ws.id,
         name: ws.name,
         path: ws.path,
-        branch: ws.branch,
+        branch: ws.branch ?? null,
         focused: ws.id === focusedId
       })
     }

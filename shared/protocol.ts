@@ -1,7 +1,11 @@
 // Typed RPC & streaming event contract between the Custom Editor frame and the Trusted Worker.
 // Declared once here so both `editor/*` and `src/*` share full type safety via `orca`.
 
-import type { NotebookOutput } from './nbformat.ts'
+import {
+  inferNotebookLanguage,
+  type NotebookDocument,
+  type NotebookOutput
+} from './nbformat.ts'
 
 export type KernelState = 'disconnected' | 'starting' | 'idle' | 'busy' | 'error'
 
@@ -71,6 +75,36 @@ export type SyntaxThemePalette = {
   invalid: string
 }
 
+export type BootstrapRequest = {
+  sessionId: string
+  preferredLanguage?: string
+  preferredKernelName?: string
+}
+
+/**
+ * Builds a strict `JsonValue`-safe payload for `notebook.bootstrap`.
+ * Orca validates `plugin.request` inputs against `JsonValue`, which rejects explicit `undefined`
+ * properties preserved across structured-clone IPC (e.g. `.ipynb` files without `kernelspec.name`).
+ */
+export function buildBootstrapRequest(
+  sessionId: string,
+  doc: NotebookDocument,
+  preferredLanguage?: string
+): BootstrapRequest {
+  const lang = (preferredLanguage ?? inferNotebookLanguage(doc)).trim()
+  const rawKernelName = doc.metadata.kernelspec?.name
+  const preferredKernelName =
+    typeof rawKernelName === 'string' && rawKernelName.trim().length > 0
+      ? rawKernelName.trim()
+      : undefined
+
+  return {
+    sessionId,
+    ...(lang.length > 0 ? { preferredLanguage: lang } : {}),
+    ...(preferredKernelName !== undefined ? { preferredKernelName } : {})
+  }
+}
+
 export type BootstrapResult = {
   runtimes: RuntimeDescriptor[]
   recommendedRuntimeId: string
@@ -126,11 +160,7 @@ export type SessionStreamEvent =
 declare module 'orca' {
   interface PluginRequests {
     'notebook.bootstrap': {
-      input: {
-        sessionId: string
-        preferredLanguage?: string
-        preferredKernelName?: string
-      }
+      input: BootstrapRequest
       output: BootstrapResult
     }
     'notebook.startSession': {

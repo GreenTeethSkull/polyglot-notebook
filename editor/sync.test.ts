@@ -1,5 +1,7 @@
-import { assert, describe, mockEditorHost, test } from 'orca/testing'
+import { plugin } from 'orca'
+import { assert, describe, mockEditorHost, mockHost, mount, test } from 'orca/testing'
 import { parseNotebook, serializeNotebook } from '../shared/nbformat.ts'
+import { buildBootstrapRequest } from '../shared/protocol.ts'
 import { startNotebookSync } from './sync.ts'
 
 const INITIAL_NB = JSON.stringify(
@@ -76,6 +78,63 @@ describe('editor notebook sync', () => {
     } finally {
       session.dispose()
       host.dispose()
+    }
+  })
+
+  test('buildBootstrapRequest omits undefined kernelspec fields so Orca JsonValue validation accepts metadata-less notebooks', async () => {
+    const noKernelSpecDoc = parseNotebook(
+      JSON.stringify({
+        cells: [],
+        metadata: {},
+        nbformat: 4,
+        nbformat_minor: 5
+      })
+    )
+    const payloadWithoutKernel = buildBootstrapRequest('nb-test-1', noKernelSpecDoc)
+    assert.equal('preferredKernelName' in payloadWithoutKernel, false)
+    assert.deepEqual(payloadWithoutKernel, {
+      sessionId: 'nb-test-1',
+      preferredLanguage: 'typescript'
+    })
+
+    const withKernelDoc = parseNotebook(INITIAL_NB)
+    const payloadWithKernel = buildBootstrapRequest('nb-test-2', withKernelDoc)
+    assert.deepEqual(payloadWithKernel, {
+      sessionId: 'nb-test-2',
+      preferredLanguage: 'typescript',
+      preferredKernelName: 'bun'
+    })
+
+    // End-to-end verification against Orca's host JsonValue schema validator.
+    const host = mockHost({
+      requests: {
+        'notebook.bootstrap': () => ({
+          runtimes: [],
+          recommendedRuntimeId: 'bun',
+          defaultCwd: '/tmp',
+          workspaces: [],
+          session: null
+        })
+      }
+    })
+    let bootSucceeded = false
+    const panel = await mount(
+      {
+        setup() {
+          void plugin.request('notebook.bootstrap', payloadWithoutKernel).then(() => {
+            bootSucceeded = true
+          })
+        },
+        default: () => null as never
+      },
+      { host }
+    )
+    try {
+      await panel.settled()
+      assert.equal(bootSucceeded, true)
+      assert.deepEqual(panel.refusals, [])
+    } finally {
+      await panel.unmount()
     }
   })
 })

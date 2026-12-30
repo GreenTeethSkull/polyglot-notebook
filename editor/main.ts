@@ -4,7 +4,6 @@
 // run reconciliation so cells never stall.
 
 import type { EditorSession } from 'orca/frame'
-import '../shared/protocol.ts'
 import {
   appendStreamOutput,
   generateCellId,
@@ -13,12 +12,13 @@ import {
   type NotebookCell,
   type NotebookDocument
 } from '../shared/nbformat.ts'
-import type {
-  RuntimeDescriptor,
-  SessionSnapshot,
-  SessionStreamEvent,
-  SyntaxThemePalette,
-  WorkspaceOption
+import {
+  buildBootstrapRequest,
+  type RuntimeDescriptor,
+  type SessionSnapshot,
+  type SessionStreamEvent,
+  type SyntaxThemePalette,
+  type WorkspaceOption
 } from '../shared/protocol.ts'
 import { highlightCode } from './highlight.ts'
 import { renderMarkdown } from './markdown.ts'
@@ -1425,11 +1425,10 @@ async function boot(): Promise<void> {
 
   // Bootstrap runtime catalog + active workspace cwd from the trusted worker.
   try {
-    const bootRes = await orca.plugin.request('notebook.bootstrap', {
-      sessionId: tabSessionId,
-      preferredLanguage: notebookLang,
-      preferredKernelName: initialDoc.metadata.kernelspec?.name
-    })
+    const bootRes = await orca.plugin.request(
+      'notebook.bootstrap',
+      buildBootstrapRequest(tabSessionId, initialDoc, notebookLang)
+    )
     if (!state) return
     state.runtimes = bootRes.runtimes
     state.selectedRuntimeId = bootRes.recommendedRuntimeId
